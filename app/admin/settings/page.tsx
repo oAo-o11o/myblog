@@ -119,6 +119,20 @@ export default function SettingsPage() {
           </label>
         </div>
 
+        <label className="flex flex-col gap-2">
+          <span className="label-rule">首页背景图（public/backdrop 下的文件名，留空关闭）</span>
+          <input
+            value={site.backdrop}
+            onChange={set('backdrop')}
+            className="field font-mono text-xs"
+            placeholder="04-white-hydrangea-minimal.webp"
+          />
+          <span className="note">
+            可选：01-chinese-snowball · 02-white-camellia · 03-white-hydrangea ·
+            04-white-hydrangea-minimal · 05-panicle-hydrangea · 06-white-rose · 07-white-blossom-sky
+          </span>
+        </label>
+
         {status && (
           <p className="note text-ink-muted">{status}</p>
         )}
