@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { getThoughts } from '@/lib/mdx'
-import MediaStrip from '@/components/content/MediaStrip'
+import ThoughtItem from '@/components/content/ThoughtItem'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,23 +29,14 @@ export default function NotesPage() {
 
       <div className="space-y-14">
         {thoughts.map((t) => (
-          <article key={t.slug} className="thought-rail">
-            <div className="meta-line mb-3">
-              <time>{t.date}</time>
-              {t.topics.length > 0 && <span className="sep">·</span>}
-              {t.topics.map((topic) => (
-                <Link key={topic} href={`/topics/${encodeURIComponent(topic)}`} className="term">
-                  {topic}
-                </Link>
-              ))}
-            </div>
-
-            <p className="body-text whitespace-pre-wrap">
-              {t.body}
-            </p>
-
-            <MediaStrip media={t.media} />
-          </article>
+          <ThoughtItem
+            key={t.slug}
+            slug={t.slug}
+            date={t.date}
+            topics={t.topics}
+            body={t.body}
+            media={t.media}
+          />
         ))}
       </div>
 
