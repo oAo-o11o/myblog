@@ -43,6 +43,7 @@ POST_COUNT=$(ls content/posts/*.mdx 2>/dev/null | wc -l | tr -d ' ')
 if [ "$POST_COUNT" -eq 0 ]; then
   echo "    没有内容，跳过详情页路由"
   [ -d "app/blog/[slug]" ]    && mv "app/blog/[slug]"    .disabled/blog-slug    || true
+  [ -d "app/notes/[slug]" ]  && mv "app/notes/[slug]"  .disabled/notes-slug   || true
   [ -d "app/topics/[topic]" ] && mv "app/topics/[topic]" .disabled/topics-topic || true
 fi
 
