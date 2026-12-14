@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getThoughts, getArticles, getTopicStats } from '@/lib/mdx'
 import { readSite } from '@/lib/site'
-import MediaStrip from '@/components/content/MediaStrip'
+import ThoughtItem from '@/components/content/ThoughtItem'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,27 +50,14 @@ export default function HomePage() {
             ) : (
               <div className="space-y-12">
                 {thoughts.slice(0, 6).map((t) => (
-                  <article key={t.slug} className="thought-rail">
-                    <div className="meta-line mb-3">
-                      <time>{t.date}</time>
-                      {t.topics.length > 0 && <span className="sep">·</span>}
-                      {t.topics.map((topic) => (
-                        <Link
-                          key={topic}
-                          href={`/topics/${encodeURIComponent(topic)}`}
-                          className="term"
-                        >
-                          {topic}
-                        </Link>
-                      ))}
-                    </div>
-
-                    <p className="body-text whitespace-pre-wrap">
-                      {t.body}
-                    </p>
-
-                    <MediaStrip media={t.media} />
-                  </article>
+                  <ThoughtItem
+                    key={t.slug}
+                    slug={t.slug}
+                    date={t.date}
+                    topics={t.topics}
+                    body={t.body}
+                    media={t.media}
+                  />
                 ))}
               </div>
             )}
