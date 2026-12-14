@@ -17,6 +17,9 @@ export default function AdminTopicsPage() {
   const [nextName, setNextName] = useState('')
   const [status, setStatus] = useState('')
   const [working, setWorking] = useState(false)
+  const [intros, setIntros] = useState<Record<string, string>>({})
+  const [editingIntro, setEditingIntro] = useState<string | null>(null)
+  const [introText, setIntroText] = useState('')
 
   const load = async () => {
     try {
@@ -54,7 +57,40 @@ export default function AdminTopicsPage() {
 
   useEffect(() => {
     load()
+    fetch('/api/topics/intro')
+      .then((r) => (r.ok ? r.json() : {}))
+      .then(setIntros)
+      .catch(() => {})
   }, [])
+
+  const saveIntro = async (name: string) => {
+    setWorking(true)
+    setStatus('')
+    try {
+      const res = await fetch('/api/topics/intro', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, intro: introText }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setStatus(data.error ?? '保存失败')
+        return
+      }
+      setIntros((m) => {
+        const next = { ...m }
+        if (data.intro) next[name] = data.intro
+        else delete next[name]
+        return next
+      })
+      setEditingIntro(null)
+      setStatus(data.intro ? '引言已保存' : '引言已清空')
+    } catch {
+      setStatus('网络错误')
+    } finally {
+      setWorking(false)
+    }
+  }
 
   const rename = async (from: string) => {
     const to = nextName.trim()
@@ -147,6 +183,56 @@ export default function AdminTopicsPage() {
                     {working ? '处理中…' : '确认改名'}
                   </button>
                   <span className="note">会改写 content/posts 下的 frontmatter</span>
+                </div>
+              )}
+
+              {/* 专题引言：写一段「我目前在这个问题上怎么想」 */}
+              {editingIntro === t.name ? (
+                <div className="mt-4">
+                  <textarea
+                    value={introText}
+                    onChange={(e) => setIntroText(e.target.value)}
+                    rows={4}
+                    className="field resize-y leading-7"
+                    placeholder="我原来以为……现在觉得……"
+                  />
+                  <div className="mt-2 flex items-center gap-3">
+                    <button
+                      onClick={() => saveIntro(t.name)}
+                      disabled={working}
+                      className="btn-accent px-4 py-2 text-sm disabled:opacity-40"
+                    >
+                      {working ? '保存中…' : '保存引言'}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setEditingIntro(null)
+                        setIntroText('')
+                      }}
+                      className="text-[.75rem] text-ink-dim hover:text-ink-muted"
+                    >
+                      取消
+                    </button>
+                    <span className="note">显示在该专题页顶部</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-2 flex items-baseline gap-4">
+                  {intros[t.name] ? (
+                    <p className="note line-clamp-1 max-w-[52ch]">{intros[t.name]}</p>
+                  ) : (
+                    <p className="note text-ink-dim">还没有引言</p>
+                  )}
+                  <button
+                    onClick={() => {
+                      setEditingIntro(t.name)
+                      setIntroText(intros[t.name] ?? '')
+                      setStatus('')
+                    }}
+                    className="text-[.75rem] text-ink-dim hover:text-ink-muted shrink-0"
+                  >
+                    {intros[t.name] ? '改引言' : '写引言'}
+                  </button>
                 </div>
               )}
             </li>
