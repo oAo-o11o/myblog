@@ -86,6 +86,7 @@ export default function RootLayout({
         */}
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
 
+
         <Intro nameEn={site.nameEn} />
         <IntroHandoff />
 
