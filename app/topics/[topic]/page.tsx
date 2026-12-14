@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getEntriesByTopic, getTopicStats } from '@/lib/mdx'
+import { getTopicIntro } from '@/lib/topics'
 import MediaStrip from '@/components/content/MediaStrip'
 import type { Metadata } from 'next'
 
@@ -18,9 +19,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { topic } = await params
   const name = decodeURIComponent(topic)
+  const intro = getTopicIntro(name)
   return {
     title: `专题 · ${name}`,
-    description: `关于「${name}」的全部记录。`,
+    description: intro || `关于「${name}」的全部记录。`,
   }
 }
 
@@ -28,6 +30,7 @@ export default async function TopicPage({ params }: Props) {
   const { topic } = await params
   const name = decodeURIComponent(topic)
   const entries = getEntriesByTopic(name)
+  const intro = getTopicIntro(name)
 
   if (entries.length === 0) notFound()
 
@@ -43,7 +46,12 @@ export default async function TopicPage({ params }: Props) {
           专题 <em>topic</em>
         </div>
         <h1 className="type-display-2">{name}</h1>
-        <p className="epigraph mt-7 max-w-[52ch]">
+
+        {intro && (
+          <p className="epigraph mt-7 max-w-[52ch] whitespace-pre-wrap">{intro}</p>
+        )}
+
+        <p className={`max-w-[52ch] ${intro ? 'note mt-6' : 'epigraph mt-7'}`}>
           围绕这个问题，留下了 {entries.length} 条记录
           {thoughts.length > 0 && `：想法 ${thoughts.length} 条`}
           {articles.length > 0 && `、文章 ${articles.length} 篇`}。
