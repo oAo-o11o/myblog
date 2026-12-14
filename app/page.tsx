@@ -1,6 +1,9 @@
 import Link from 'next/link'
 import { getThoughts, getArticles, getTopicStats } from '@/lib/mdx'
 import { readSite } from '@/lib/site'
+
+/** 子路径部署时 public 资源要补前缀 */
+const ASSET_BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 import ThoughtItem from '@/components/content/ThoughtItem'
 
 export const dynamic = 'force-dynamic'
@@ -18,6 +21,15 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen max-w-6xl mx-auto px-6 pt-32 pb-24">
+
+      {/* 顶部背景图：只在 hero 这一段，向下渐隐 */}
+      {site.backdrop ? (
+        <div
+          className="hero-backdrop"
+          aria-hidden="true"
+          style={{ backgroundImage: `url(${ASSET_BASE}/backdrop/${site.backdrop})` }}
+        />
+      ) : null}
 
       {/* 这是什么地方 */}
       <header className="mb-20">
