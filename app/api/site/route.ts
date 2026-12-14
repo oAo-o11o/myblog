@@ -42,6 +42,7 @@ export async function PUT(req: NextRequest) {
       typeof body.skin === 'string' && (VALID_SKINS as readonly string[]).includes(body.skin)
         ? body.skin
         : current.skin,
+    backdrop: typeof body.backdrop === 'string' ? body.backdrop : current.backdrop,
     footerNote: typeof body.footerNote === 'string' ? body.footerNote : current.footerNote,
   }
 
