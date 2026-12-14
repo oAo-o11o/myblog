@@ -27,7 +27,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...pages,
     ...entries.map((e) => ({
-      url: `${base}/blog/${e.slug}/`,
+      // 想法有自己的单页（长内容从列表点进来），文章走 /blog
+      url: `${base}${e.kind === 'thought' ? '/notes' : '/blog'}/${e.slug}/`,
       lastModified: e.date,
       changeFrequency: 'monthly' as const,
       priority: 0.7,
