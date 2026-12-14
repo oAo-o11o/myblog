@@ -10,6 +10,8 @@ export interface SiteConfig {
   tagline2: string
   epigraph: string
   skin: string
+  /** public/backdrop 下的背景图文件名；空字符串＝不用背景 */
+  backdrop: string
   footerNote: string
 }
 
@@ -24,6 +26,7 @@ export const DEFAULT_SITE: SiteConfig = {
   epigraph:
     '学计算机，学数学，读哲学，做的其实是同一件事：把没说清楚的东西，一点一点说清楚。这里留下的是过程。有些事情后来想通了，多数还没有。',
   skin: 'olive',
+  backdrop: '',
   footerNote: 'built with next.js',
 }
 
@@ -40,6 +43,7 @@ export function readSite(): SiteConfig {
       tagline2: typeof raw.tagline2 === 'string' ? raw.tagline2 : DEFAULT_SITE.tagline2,
       epigraph: typeof raw.epigraph === 'string' ? raw.epigraph : DEFAULT_SITE.epigraph,
       skin: typeof raw.skin === 'string' && raw.skin ? raw.skin : DEFAULT_SITE.skin,
+      backdrop: typeof raw.backdrop === 'string' ? raw.backdrop : DEFAULT_SITE.backdrop,
       footerNote: typeof raw.footerNote === 'string' ? raw.footerNote : DEFAULT_SITE.footerNote,
     }
   } catch {
