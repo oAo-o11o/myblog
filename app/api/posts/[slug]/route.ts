@@ -70,6 +70,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ slug
   fs.writeFileSync(filePath, lines.join('\n') + content, 'utf-8')
 
   revalidatePath('/')
+  revalidatePath('/reverse')
   revalidatePath('/notes')
   revalidatePath('/blog')
   revalidatePath('/topics')
@@ -99,6 +100,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ s
   fs.renameSync(filePath, path.join(trashDir, `${slug}__${stamp}.mdx`))
 
   revalidatePath('/')
+  revalidatePath('/reverse')
   revalidatePath('/notes')
   revalidatePath('/blog')
   revalidatePath('/topics')
