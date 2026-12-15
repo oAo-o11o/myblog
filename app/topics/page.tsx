@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { REVERSE_TOPIC } from '@/lib/reverse'
 import { getTopicStats } from '@/lib/mdx'
 
 export const dynamic = 'force-dynamic'
@@ -30,7 +31,7 @@ export default function TopicsPage() {
         {topics.map((t) => (
           <li key={t.name} className="border-b border-line/50">
             <Link
-              href={`/topics/${encodeURIComponent(t.name)}`}
+              href={t.name === REVERSE_TOPIC ? '/reverse' : `/topics/${encodeURIComponent(t.name)}`}
               className="group flex items-baseline gap-4 py-5"
             >
               <span className="type-title group-hover:text-accent transition-colors">
