@@ -1,4 +1,5 @@
 import { getPostBySlug, getAllPosts } from '@/lib/mdx'
+import { isReverseEntry } from '@/lib/reverse'
 import { notFound } from 'next/navigation'
 import PageTransition from '@/components/layout/PageTransition'
 import ReadingProgress from '@/components/ui/ReadingProgress'
@@ -16,7 +17,7 @@ interface Props {
 
 export function generateStaticParams() {
   const posts = getAllPosts()
-  return posts.map((p) => ({ slug: p.slug }))
+  return posts.filter((p) => !(isReverseEntry(p) && p.kind === 'thought')).map((p) => ({ slug: p.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -63,7 +64,8 @@ export default async function PostPage({ params }: Props) {
   const { slug } = await params
   const post = getPostBySlug(slug)
 
-  if (!post) notFound()
+  if (!post || (isReverseEntry(post) && post.kind === 'thought')) notFound()
+  const reverse = isReverseEntry(post)
 
   const formattedDate = new Date(post.date).toLocaleDateString('zh-CN', {
     year: 'numeric',
@@ -77,11 +79,11 @@ export default async function PostPage({ params }: Props) {
       <PageTransition>
         <article className="max-w-3xl mx-auto px-6 pt-32 pb-20">
           <Link
-            href="/blog"
+            href={reverse ? '/reverse' : '/blog'}
             className="inline-flex items-center gap-2 text-ink/40 hover:text-ink text-sm tracking-[0.18em] mb-10 transition-colors group"
           >
             <span className="group-hover:-translate-x-1 transition-transform">←</span>
-            返回文章列表
+            {reverse ? '回逆向学习' : '返回文章列表'}
           </Link>
 
           <div className="flex flex-wrap gap-2 mb-6">
@@ -110,12 +112,12 @@ export default async function PostPage({ params }: Props) {
 
           <MediaStrip media={post.media} />
 
-          <div className="prose prose-invert max-w-none mt-12">
+          <div className={`prose prose-invert max-w-none mt-12 ${reverse ? 'reverse-body' : ''}`}>
             <PostBody content={post.body} />
           </div>
 
           <div className="mt-16 pt-8 border-t border-line flex items-center justify-center gap-4 text-ink-dim font-mono text-sm">
-            <span>— EOF —</span>
+            {reverse ? <Link href="/reverse" className="type-count hover:text-accent">← 回逆向学习</Link> : <span>— EOF —</span>}
           </div>
         </article>
       </PageTransition>
