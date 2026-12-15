@@ -9,6 +9,7 @@ const navLinks = [
   { href: '/', label: '首页' },
   { href: '/notes', label: '想法' },
   { href: '/blog', label: '文章' },
+  { href: '/reverse', label: '逆向' },
   { href: '/life', label: '生活' },
   { href: '/topics', label: '题目' },
   { href: '/about', label: '关于' },
@@ -53,7 +54,7 @@ export default function Navbar({ site }: { site: SiteConfig }) {
           <div className="flex items-center gap-6">
             <nav className="hidden md:flex items-baseline gap-7">
               {navLinks.map(({ href, label }) => {
-                const active = pathname === href
+                const active = (pathname?.replace(/\/$/, '') || '/') === href
                 return (
                   <Link
                     key={href}
@@ -85,14 +86,14 @@ export default function Navbar({ site }: { site: SiteConfig }) {
         {menuOpen && (
           <div
 
-            className="fixed inset-0 z-40 md:hidden pt-24 bg-canvas/95 backdrop-blur-xl"
+            className="fixed inset-0 z-40 md:hidden overflow-y-auto pt-20 pb-8 bg-canvas/95 backdrop-blur-xl"
           >
-            <nav className="flex flex-col items-center gap-4 mt-10 px-6">
+            <nav className="flex flex-col items-center gap-4 mt-4 px-6">
               {navLinks.map(({ href, label }) => (
                 <Link
                   key={href}
                   href={href}
-                  className={`w-full max-w-sm rounded-2xl border px-6 py-4 text-center text-sm tracking-[0.22em] ${pathname === href
+                  className={`w-full max-w-sm rounded-2xl border px-6 py-4 text-center text-sm tracking-[0.22em] ${(pathname?.replace(/\/$/, '') || '/') === href
                       ? 'border-accent/40 bg-accent/15 text-accent'
                       : 'border-line bg-panel-2 text-ink-muted/70'
                     }`}
