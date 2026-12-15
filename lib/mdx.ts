@@ -1,3 +1,4 @@
+import { isReverseEntry } from './reverse'
 import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
@@ -48,7 +49,7 @@ function readEntry(filename: string): PostMeta | null {
   return {
     slug,
     title: data.title ?? (kind === 'thought' ? '' : '无标题'),
-    date: data.date ?? new Date().toISOString(),
+    date: data.date instanceof Date ? data.date.toISOString().slice(0, 10) : data.date ?? new Date().toISOString(),
     excerpt: data.excerpt ?? trimmed.slice(0, 120).replace(/[#*`>]/g, '').trim() + '…',
     tags,
     topics: normalizeTopics(data.topics, tags),
@@ -80,8 +81,11 @@ export const LIFE_TOPIC = '生活'
 export const isLifeEntry = (e: PostMeta) => e.topics?.includes(LIFE_TOPIC) ?? false
 
 export function getThoughts(): PostMeta[] {
-  // 生活专栏是独立的一路，不重复出现在想法里
-  return getAllEntries().filter((e) => e.kind === 'thought' && !isLifeEntry(e))
+  return getAllEntries().filter((e) => e.kind === 'thought' && !isLifeEntry(e) && !isReverseEntry(e))
+}
+
+export function getReverseEntries(): PostMeta[] {
+  return getAllEntries().filter(isReverseEntry)
 }
 
 /** 生活专栏的内容（想法和文章都算） */
@@ -90,7 +94,7 @@ export function getLifeEntries(): PostMeta[] {
 }
 
 export function getArticles(): PostMeta[] {
-  return getAllEntries().filter((e) => e.kind === 'article')
+  return getAllEntries().filter((e) => e.kind === 'article' && !isReverseEntry(e))
 }
 
 export function getPostBySlug(slug: string): Post | null {
