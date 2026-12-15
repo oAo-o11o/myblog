@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
+import { isReverseEntry, reverseHref, REVERSE_TOPIC } from '@/lib/reverse'
 import Link from 'next/link'
 
 interface Post {
@@ -22,6 +23,7 @@ interface Counts {
 
 const ACTIONS = [
   { href: '/admin/new',            label: '写一条',   hint: '想法 / 文章' },
+  { href: `/admin/new?topic=${REVERSE_TOPIC}&kind=thought`, label: '记逆向学习', hint: '随记 / 实验记录' },
   { href: '/admin/new?topic=生活&kind=thought', label: '写生活', hint: '题目自动填「生活」' },
   { href: '/admin/gallery/upload', label: '上传图片', hint: '≤ 10 MB' },
   { href: '/admin/videos/upload',  label: '上传视频', hint: '≤ 50 MB · 自动转码' },
@@ -152,7 +154,7 @@ export default function AdminDashboard() {
                 >
                   <span className="flex items-baseline gap-3 min-w-0">
                     <span className="font-mono text-[10px] tracking-[.14em] text-ink-dim shrink-0">
-                      {p.kind === 'thought' ? '想法' : '文章'}
+                      {isReverseEntry(p) ? '逆向' : p.kind === 'thought' ? '想法' : '文章'}
                     </span>
                     <span className="font-mono text-sm text-ink/85 truncate">{p.slug}</span>
                     <span className="type-count shrink-0 hidden sm:block">{p.date}</span>
@@ -160,7 +162,7 @@ export default function AdminDashboard() {
 
                   <div className="flex items-center gap-4 shrink-0">
                     <Link
-                      href={`/blog/${p.slug}`}
+                      href={isReverseEntry(p) ? reverseHref(p) : `/blog/${p.slug}`}
                       target="_blank"
                       className="font-mono text-[11px] text-ink-dim hover:text-accent transition-colors"
                     >
