@@ -80,12 +80,12 @@ export async function POST(req: NextRequest) {
 
   const frontmatter = [
     '---',
-    title ? `title: "${title}"` : null,
+    title ? `title: ${JSON.stringify(title)}` : null,
     `date: "${date ?? new Date().toISOString().slice(0, 10)}"`,
     `kind: ${kind}`,
-    topics.length > 0 ? `topics: [${topics.map((t) => `"${t}"`).join(', ')}]` : null,
+    topics.length > 0 ? `topics: [${topics.map((t) => JSON.stringify(t)).join(', ')}]` : null,
     media.length > 0 ? `media: [${media.map((m) => `"${m}"`).join(', ')}]` : null,
-    `excerpt: "${excerpt ?? ''}"`,
+    `excerpt: ${JSON.stringify(excerpt ?? '')}`,
     // 不再写 tags / cover：站点已改用 topics（分类）与 media（图片视频）
     '---',
     '',
@@ -94,6 +94,7 @@ export async function POST(req: NextRequest) {
   fs.writeFileSync(filePath, frontmatter + content)
 
   revalidatePath('/')
+  revalidatePath('/reverse')
   revalidatePath('/notes')
   revalidatePath('/blog')
   revalidatePath(`/blog/${safeSlug}`)
