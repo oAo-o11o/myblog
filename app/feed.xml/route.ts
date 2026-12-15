@@ -1,4 +1,5 @@
 import { getAllEntries } from '@/lib/mdx'
+import { isReverseEntry, reverseHref } from '@/lib/reverse'
 import { readSite } from '@/lib/site'
 
 export const dynamic = 'force-static'
@@ -32,7 +33,7 @@ export async function GET() {
 
   const items = entries
     .map((e) => {
-      const url = `${base}/blog/${e.slug}/`
+      const url = isReverseEntry(e) ? `${base}${reverseHref(e)}/` : `${base}/blog/${e.slug}/`
       const title = e.title || plain(e.body).slice(0, 24) || '一条想法'
       const desc = e.excerpt || plain(e.body).slice(0, 200)
       const date = new Date(`${e.date}T00:00:00+08:00`).toUTCString()
