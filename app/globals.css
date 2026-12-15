@@ -1089,3 +1089,10 @@ html[data-intro-morph] [data-brand] {
 @media (prefers-reduced-transparency: reduce) {
   .hero-backdrop { display: none; }
 }
+.reverse-body { overflow-wrap: anywhere; }
+.reverse-body :is(h2, h3, h4) { font-weight: 400; }
+.reverse-body pre {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
