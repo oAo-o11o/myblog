@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { getThoughts, getArticles, getTopicStats } from '@/lib/mdx'
+import { getThoughts, getArticles, getTopicStats, getReverseEntries } from '@/lib/mdx'
+import { REVERSE_TOPIC, reverseHref } from '@/lib/reverse'
 import { readSite } from '@/lib/site'
 
 /** 子路径部署时 public 资源要补前缀 */
@@ -17,7 +18,9 @@ export default function HomePage() {
   const site = readSite()
   const thoughts = getThoughts()
   const articles = getArticles()
-  const topics = getTopicStats()
+  const topics = getTopicStats().filter((t) => t.name !== REVERSE_TOPIC)
+  const records = getReverseEntries()
+  const latest = records[0]
 
   return (
     <div className="min-h-screen max-w-6xl mx-auto px-6 pt-32 pb-24">
@@ -142,6 +145,23 @@ export default function HomePage() {
           <p className="mt-10 note text-ink-dim max-w-[26ch]">
             写的时候并不知道会写成什么。有些后来成了文章，多数停在这里。
           </p>
+          <section className="mt-14">
+            <h2 className="label-rule pb-3 border-b border-line/70">
+              <Link href="/reverse" className="flex w-full items-baseline justify-between hover:text-accent">
+                逆向学习 <span className="type-count">{records.length ? `全部 ${records.length} 条` : '专栏'} →</span>
+              </Link>
+            </h2>
+            {latest ? (
+              <Link href={reverseHref(latest)} className="group block mt-5 [overflow-wrap:anywhere]">
+                <time className="type-count" dateTime={latest.date}>{latest.date}</time>
+                <p className="type-item mt-2 line-clamp-3 group-hover:text-accent">
+                  {latest.kind === 'thought' ? latest.body.slice(0, 120) : latest.title}
+                </p>
+              </Link>
+            ) : (
+              <Link href="/reverse" className="note block mt-5 hover:text-accent">从 C 代码到汇编，记下调试时遇到的问题。</Link>
+            )}
+          </section>
         </aside>
 
       </div>
