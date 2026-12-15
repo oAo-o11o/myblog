@@ -3,6 +3,7 @@
 import { useState, useEffect, FormEvent, useRef } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
+import { REVERSE_TOPIC } from '@/lib/reverse'
 
 interface Form {
   kind: 'thought' | 'article'
@@ -104,6 +105,11 @@ export default function EditPostPage() {
     e.preventDefault()
     setError('')
     setOk('')
+    const topics = splitList(form.topics)
+    if (topics.includes(REVERSE_TOPIC) && topics.includes('生活')) {
+      setError('请在「逆向学习」和「生活」中保留一个专栏。')
+      return
+    }
     setSaving(true)
     try {
       const res = await fetch(`/api/posts/${slug}`, {
@@ -114,7 +120,7 @@ export default function EditPostPage() {
           title: form.title,
           date: form.date,
           excerpt: form.excerpt,
-          topics: splitList(form.topics),
+          topics,
           media: mediaList,
           content: form.content,
         }),
@@ -142,7 +148,7 @@ export default function EditPostPage() {
       <header className="mb-9">
         <div className="label-rule mb-6">编辑 <em>edit</em></div>
         <h1 className="type-display-2">
-          {form.kind === 'thought' ? '一条想法' : '一篇文章'}
+          {splitList(form.topics).includes(REVERSE_TOPIC) ? '逆向学习' : form.kind === 'thought' ? '一条想法' : '一篇文章'}
         </h1>
         <p className="note mt-3 font-mono">{slug}</p>
       </header>
