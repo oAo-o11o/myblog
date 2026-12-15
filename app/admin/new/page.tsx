@@ -4,6 +4,16 @@ import { useState, FormEvent, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
+import { isReverseEntry, REVERSE_TOPIC } from '@/lib/reverse'
+
+const experiment = [
+  '## 我想弄清什么', '', '',
+  '## 环境和代码', '', '```c', '', '```', '',
+  '## 运行前的猜测', '', '',
+  '## 调试时看到的结果', '', '',
+  '## 还没想通的地方', '', '',
+  '## 下次从这里继续', '',
+].join('\n')
 
 export default function NewPostPage() {
   const router = useRouter()
@@ -18,6 +28,9 @@ export default function NewPostPage() {
       content: '',
   })
   const [kind, setKind] = useState<'thought' | 'article'>('thought')
+  const topics = Array.from(new Set(form.topics.split(/[,，]/).map(t => t.trim()).filter(Boolean)))
+  const reverse = isReverseEntry({ topics })
+  const requireSlug = kind === 'article' && !reverse
   const [media, setMedia] = useState<string[]>([])
   const [assets, setAssets] = useState<{ photos: { id: string; alt: string }[]; videos: { id: string; title: string }[] }>({ photos: [], videos: [] })
 
@@ -93,6 +106,10 @@ export default function NewPostPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
+    if (topics.includes(REVERSE_TOPIC) && topics.includes('生活')) {
+      setError('请在「逆向学习」和「生活」中保留一个专栏。')
+      return
+    }
     setLoading(true)
     try {
       const res = await fetch('/api/posts', {
@@ -102,7 +119,7 @@ export default function NewPostPage() {
           ...form,
           kind,
           media,
-          topics: form.topics.split(',').map(t => t.trim()).filter(Boolean),
+          topics,
         }),
       })
       const data = await res.json()
@@ -125,8 +142,8 @@ export default function NewPostPage() {
           <Link href="/admin/dashboard" className="text-ink-muted/50 text-sm hover:text-accent transition-colors">
             ← 返回
           </Link>
-          <h1 className="text-xl font-black tracking-widest text-ink">
-            {kind === 'thought' ? '记一条想法' : '写一篇文章'}
+          <h1 className="type-display-2">
+            {reverse ? '记逆向学习' : kind === 'thought' ? '记一条想法' : '写一篇文章'}
           </h1>
         </div>
 
@@ -136,8 +153,8 @@ export default function NewPostPage() {
             {/* 类型：想法优先 */}
             <div className="flex items-center gap-2">
               {([
-                { id: 'thought', label: '想法', hint: '短，不用标题' },
-                { id: 'article', label: '文章', hint: '长，要标题' },
+                { id: 'thought', label: reverse ? '随记' : '想法', hint: '短，不用标题' },
+                { id: 'article', label: reverse ? '实验记录' : '文章', hint: reverse ? '可写代码和调试过程' : '长，要标题' },
               ] as const).map((t) => (
                 <button
                   key={t.id}
@@ -156,12 +173,12 @@ export default function NewPostPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <Field label={kind === 'thought' ? 'Slug（可留空，自动生成）' : 'Slug（URL）'} required={kind === 'article'}>
+              <Field label={requireSlug ? 'Slug（URL）' : 'Slug（可留空，自动生成）'} required={requireSlug}>
                 <input
                   value={form.slug}
                   onChange={set('slug')}
-                  required={kind === 'article'}
-                  placeholder={kind === 'thought' ? '留空即可' : 'my-post-slug'}
+                  required={requireSlug}
+                  placeholder={requireSlug ? 'my-post-slug' : '留空即可'}
                   className={inputCls}
                 />
               </Field>
@@ -178,6 +195,12 @@ export default function NewPostPage() {
                 className={inputCls}
               />
             </Field>
+
+            {reverse && (
+              <p className="note">
+                保留「逆向学习」就会收入专栏。可再加题目，例如「指针，内存布局」。保存到本地后，推送才会上线。
+              </p>
+            )}
 
             {/* 附带媒体：从已上传素材里点选，图片视频都能挂到这条记录上 */}
             <div className="flex flex-col gap-2">
@@ -252,7 +275,7 @@ export default function NewPostPage() {
             {kind === 'article' && (
               <>
                 <Field label="标题" required>
-                  <input value={form.title} onChange={set('title')} required placeholder="文章标题" className={inputCls} />
+                  <input value={form.title} onChange={set('title')} required placeholder={reverse ? '例如，指针加一，地址变了多少？' : '文章标题'} className={inputCls} />
                 </Field>
 
                 <Field label="摘要">
@@ -266,6 +289,13 @@ export default function NewPostPage() {
               </>
             )}
 
+            {reverse && kind === 'article' && (
+              <button type="button" className="type-item self-start hover:text-accent"
+                onClick={() => insertToContent(experiment)}>
+                在光标处插入实验模板
+              </button>
+            )}
+
             <Field label={kind === 'thought' ? '想到什么就写什么' : '正文（Markdown）'} required>
               <textarea
                 ref={contentRef}
@@ -275,7 +305,7 @@ export default function NewPostPage() {
                 rows={kind === 'thought' ? 8 : 20}
                 placeholder={
                   kind === 'thought'
-                    ? '几句话就好，不用标题，也不用配图。'
+                    ? (reverse ? '今天卡在哪儿了？下次从哪一行继续？' : '几句话就好，不用标题，也不用配图。')
                     : '在这里写 Markdown 内容…'
                 }
                 className={`${inputCls} resize-y font-mono text-xs leading-6`}
@@ -293,7 +323,7 @@ export default function NewPostPage() {
               disabled={loading}
               className="w-full py-3 rounded-xl bg-accent/12 border border-accent/30 text-ink text-sm font-medium tracking-wide hover:bg-accent/20 hover:border-accent/40 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? '发布中…' : kind === 'thought' ? '发布想法' : '发布文章'}
+              {loading ? '保存中…' : reverse ? '保存学习记录' : kind === 'thought' ? '发布想法' : '发布文章'}
             </button>
           </form>
 
