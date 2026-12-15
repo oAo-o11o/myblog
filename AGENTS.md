@@ -20,6 +20,7 @@
 |---|---|---|
 | 想法 | 没想完的短句，无标题 | `/notes`（每条另有单页 `/notes/[slug]`） |
 | 文章 | 想得久、写完整的长文 | `/blog` + `/blog/[slug]` |
+| 逆向学习 | 随记和实验记录，按日期排列，可按其他题目筛选 | `/reverse`（详情沿用想法和文章单页） |
 | 生活 | 与思考无关的日常记录（图在前、文在后，按月归档） | `/life` |
 | 题目 | 反复回到的问题，可写引言（"我目前怎么想"） | `/topics` + `/topics/[topic]` |
 | 关于 / 画廊 / 时间线 | 静态页面 | `/about` `/gallery` `/timeline` |
@@ -51,6 +52,7 @@
 app/
   layout.tsx            根布局：metadata/OG、内联 boot script、Intro+IntroHandoff、Navbar/Footer
   page.tsx              首页：hero 背景 + 想法流(折叠) + 文章 + 题目侧栏
+  reverse/page.tsx      逆向学习专栏，Journal.tsx 处理筛选和顺序，lib/reverse.ts 存放共享规则
   life/page.tsx         生活专栏：月份大数字锚点 + 左侧日期栏 + 图在前文在后
   topics/[topic]/       专题页：可显示引言（content/topics.json）
   notes/[slug]/         想法单页
@@ -89,6 +91,7 @@ media: ["xxx.jpg"]       # 文件名，不带路径；第一张=封面
 
 - `topics` 是唯一的分类维度（没有 tags，tags 是废弃字段）
 - 题目含 `生活` 的内容**只出现在生活专栏**，不再进想法流（`lib/mdx.ts` 的 `isLifeEntry`）
+- 后台「记逆向学习」自动填入题目 `逆向学习`。随记用 thought，实验记录用 article。保留这个题目，其他题目可作筛选项。记录不混入普通想法和文章列表，首页侧栏显示最新一条。不要同时选生活。
 - 正文插图用 `![](/photos/xxx.jpg)`，会走 `PostBody` 的 img 映射自动补前缀、自动包"查看原图"链接
 - 图片**不压缩、不设上限**（站主的明确要求）；懒加载 + 点击开原图
 - 后台删除进 `content/.trash/`（不进 git），不真删
