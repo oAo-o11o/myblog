@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { getPostBySlug, getThoughts } from '@/lib/mdx'
+import { getPostBySlug, getAllEntries, isLifeEntry } from '@/lib/mdx'
+import { isReverseEntry } from '@/lib/reverse'
 import MediaStrip from '@/components/content/MediaStrip'
 
 export const dynamic = 'force-dynamic'
@@ -11,7 +12,7 @@ interface Props {
 }
 
 export function generateStaticParams() {
-  return getThoughts().map((t) => ({ slug: t.slug }))
+  return getAllEntries().filter((e) => e.kind === 'thought' && !isLifeEntry(e)).map((t) => ({ slug: t.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -30,6 +31,7 @@ export default async function ThoughtPage({ params }: Props) {
 
   if (!thought || thought.kind !== 'thought') notFound()
 
+  const reverse = isReverseEntry(thought)
   const formattedDate = new Date(thought.date).toLocaleDateString('zh-CN', {
     year: 'numeric',
     month: 'long',
@@ -39,8 +41,8 @@ export default async function ThoughtPage({ params }: Props) {
   return (
     <div className="min-h-screen max-w-3xl mx-auto px-6 pt-32 pb-24">
       <div className="mb-14">
-        <Link href="/notes" className="type-count hover:text-accent transition-colors">
-          ← 回想法
+        <Link href={reverse ? '/reverse' : '/notes'} className="type-count hover:text-accent transition-colors">
+          ← {reverse ? '回逆向学习' : '回想法'}
         </Link>
       </div>
 
@@ -59,14 +61,14 @@ export default async function ThoughtPage({ params }: Props) {
           ))}
         </div>
 
-        <p className="body-text whitespace-pre-wrap">{thought.body}</p>
+        <p className="body-text whitespace-pre-wrap [overflow-wrap:anywhere]">{thought.body}</p>
 
         <MediaStrip media={thought.media} />
       </article>
 
       <div className="mt-20 pt-8 border-t border-line/60 flex items-center gap-8">
-        <Link href="/notes" className="type-count hover:text-accent transition-colors">
-          ← 回想法
+        <Link href={reverse ? '/reverse' : '/notes'} className="type-count hover:text-accent transition-colors">
+          ← {reverse ? '回逆向学习' : '回想法'}
         </Link>
         <Link href="/" className="type-count hover:text-accent transition-colors">
           回首页
