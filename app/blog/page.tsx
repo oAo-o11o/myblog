@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { getArticles, getAllTopics } from '@/lib/mdx'
+import { getArticles } from '@/lib/mdx'
 import BlogClient from '@/components/blog/BlogClient'
 import type { Metadata } from 'next'
 
@@ -12,7 +12,7 @@ export const metadata = {
 
 export default function BlogPage() {
   const posts = getArticles()
-  const topics = getAllTopics()
+  const topics = Array.from(new Set(posts.flatMap((post) => post.topics)))
 
   return (
     <div className="min-h-screen max-w-4xl mx-auto px-6 pt-32 pb-24">
